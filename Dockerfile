@@ -21,7 +21,7 @@ RUN pnpm exec prisma generate
 COPY --chown=node:node . .
 
 RUN --mount=type=cache,target=/usr/src/app/.next/cache \
-    pnpm run build
+    SESSION_SECRET=build-only-placeholder pnpm run build
 
 RUN chown -R node:node /usr/src/app
 
