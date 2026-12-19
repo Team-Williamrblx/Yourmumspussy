@@ -1,7 +1,7 @@
 #!/bin/sh
 set -u
 
-PRISMA="pnpm exec prisma"
+PRISMA="./node_modules/.bin/prisma"
 LOG=/tmp/migrate.log
 STATUS_FILE=/tmp/migrate-status.$$
 MAX_ATTEMPTS="${MIGRATE_MAX_ATTEMPTS:-5}"

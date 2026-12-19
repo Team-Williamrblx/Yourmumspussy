@@ -32,4 +32,4 @@ USER node
 EXPOSE 3000
 
 ENTRYPOINT ["docker-entrypoint.sh"]
-CMD ["pnpm", "run", "start"]
+CMD ["node", "node_modules/next/dist/bin/next", "start"]
