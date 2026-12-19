@@ -3,7 +3,28 @@ set -u
 
 PRISMA="pnpm exec prisma"
 LOG=/tmp/migrate.log
+STATUS_FILE=/tmp/migrate-status.$$
 MAX_ATTEMPTS="${MIGRATE_MAX_ATTEMPTS:-5}"
+
+run_migrations() {
+  rm -f "$STATUS_FILE"
+
+  (
+    $PRISMA migrate deploy
+    status=$?
+    printf '%s\n' "$status" > "$STATUS_FILE"
+    exit "$status"
+  ) 2>&1 | tee "$LOG"
+
+  if [ ! -f "$STATUS_FILE" ]; then
+    echo "Migration command exited without reporting a status."
+    return 1
+  fi
+
+  status=$(cat "$STATUS_FILE")
+  rm -f "$STATUS_FILE"
+  return "$status"
+}
 
 if [ -n "${BASELINE_BEFORE:-}" ]; then
   for d in prisma/migrations/*/; do
@@ -17,11 +38,11 @@ fi
 attempt=1
 last_failed=""
 while [ "$attempt" -le "$MAX_ATTEMPTS" ]; do
-  if $PRISMA migrate deploy > "$LOG" 2>&1; then
-    cat "$LOG"
+  echo ">> Running database migrations (attempt $attempt/$MAX_ATTEMPTS)"
+  if run_migrations; then
+    echo ">> Database migrations complete; starting the application."
     exec "$@"
   fi
-  cat "$LOG"
 
   failed=$(sed -n 's/.*The `\([^`]*\)` migration started.*/\1/p' "$LOG" | head -1)
   if [ -z "$failed" ]; then
