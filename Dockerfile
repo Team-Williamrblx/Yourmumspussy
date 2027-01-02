@@ -30,4 +30,7 @@ RUN --mount=type=cache,id=next-cache,target=/usr/src/app/.next/cache,uid=1000,gi
 
 EXPOSE 3000
 
-CMD ["pnpm", "run", "start"]
+ENV NODE_OPTIONS="--max-old-space-size=384"
+
+ENTRYPOINT ["sh", "./docker-entrypoint.sh"]
+CMD ["node_modules/.bin/next", "start"]
